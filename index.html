@@ -134,6 +134,10 @@ nav button.on{background:#FFF0F0!important;color:#604D53!important;border-color:
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 input[type=checkbox]{width:20px;height:20px;padding:0;accent-color:#DB7F8E}
 .notify-card input[type=time]{padding:5px 8px}
+.banner{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;max-width:520px;margin:0 auto;background:#fff;color:#604D53;border:2px solid #DB7F8E;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(96,77,83,.28);z-index:50;display:flex;gap:10px;align-items:center;touch-action:pan-y;user-select:none;animation:bin .3s ease-out}
+.banner img{border-radius:10px;flex:none;pointer-events:none;-webkit-user-drag:none}.banner .bt{display:flex;flex-direction:column;min-width:0;font-size:14px}.banner .bt b{font-size:15px}
+@keyframes bin{from{transform:translateY(-130%);opacity:0}}
+.help summary{cursor:pointer;font-weight:700;margin-top:10px;font-size:13px}.help p,.help li{font-size:13px;margin:5px 0}.help ol{padding-left:20px;margin:4px 0}
 </style>
 </head>
 <body>
@@ -171,7 +175,7 @@ tasks.forEach(t=>t.due=iso(addD(t.d)));
 let editId=null,menuId=null,confirmId=null,calY=today.getFullYear(),calM=today.getMonth(),selDay=iso(today),draft;
 function resetDraft(){draft={t:'',c:'cal',due:iso(addD(3)),w:3,h:2,time:'23:59',rem:''}}resetDraft();
 function sync(){tasks.forEach(t=>t.d=diff(t.due))}
-const cfg={daily:{on:false,time:'07:30'},lastDaily:'',testAt:0};
+const cfg={daily:{on:false,time:'07:30'},lastDaily:'',testAt:0,sound:true,vib:true};
 const LS='muimui-state-v1';
 function save(){try{localStorage.setItem(LS,JSON.stringify({tasks,nid,pts,cfg}))}catch(e){}}
 (function(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&Array.isArray(o.tasks)){tasks=o.tasks;nid=o.nid||nid;pts=o.pts||0;Object.assign(cfg,o.cfg||{})}}catch(e){}
@@ -201,7 +205,7 @@ const n=todo.length,m=n===0?'happy':n>4?'worry':'ok';
 const msg=n===0?'เก่งมาก! งานเสร็จหมดแล้ว พักผ่อนได้เลย 🎉':n>4?`งานเยอะนิดนึงนะ แต่ไปทีละอัน เดี๋ยวมุยมุยช่วยเรียงให้!`:`เหลืออีกแค่ ${n} งานก็เสร็จแล้วนะ สู้ ๆ 💪`;
 const dow=today.getDay();const cl=sched.filter(s=>s[1]===dow).sort((a,b)=>a[2]-b[2]);
 return `<div class="card hero">${mascot(m)}<div><p class="big">สวัสดี! วัน${['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'][dow]}นี้</p><p>${msg}</p></div></div>
-<div class="notify-card"><strong>🔔 แจ้งเตือนมุยมุย</strong><p>เปิดแจ้งเตือนบนอุปกรณ์นี้ และติดตั้งเว็บเป็นแอปได้</p><div id="notifyStatus" class="notify-status">กำลังตรวจสอบสถานะ…</div><div id="schedInfo" class="sub" style="margin-top:8px"></div><div class="row" style="margin-top:8px;flex-wrap:wrap"><label class="row" style="gap:6px"><input type="checkbox" id="dyOn" ${cfg.daily.on?'checked':''}>สรุปงานประจำวันเวลา</label><input type="time" id="dyT" value="${cfg.daily.time}"></div><div class="notify-actions"><button class="btn" data-push="enable">เปิดแจ้งเตือน</button><button class="btn ghost" data-push="test">ทดสอบแจ้งเตือน</button><button class="btn ghost" data-push="test10">ทดสอบอีก 10 วิ</button><button class="btn ghost" data-push="install">ติดตั้งมุยมุย</button></div><p class="sub" style="margin-top:8px">หมายเหตุ: การแจ้งเตือนตามกำหนดเวลาจริง แม้ปิดเว็บ ต้องตั้งค่าเซิร์ฟเวอร์ Push เพิ่มเติม</p></div>
+<div class="notify-card"><strong>🔔 แจ้งเตือนมุยมุย</strong><p>เปิดแจ้งเตือนบนอุปกรณ์นี้ และติดตั้งเว็บเป็นแอปได้</p><div id="notifyStatus" class="notify-status">กำลังตรวจสอบสถานะ…</div><div id="schedInfo" class="sub" style="margin-top:8px"></div><div class="row" style="margin-top:8px;flex-wrap:wrap"><label class="row" style="gap:6px"><input type="checkbox" id="dyOn" ${cfg.daily.on?'checked':''}>สรุปงานประจำวันเวลา</label><input type="time" id="dyT" value="${cfg.daily.time}"></div><div class="row" style="margin-top:8px;flex-wrap:wrap;gap:12px"><label class="row" style="gap:6px"><input type="checkbox" id="sndOn" ${cfg.sound?'checked':''}>เสียงมุยมุย</label><label class="row" style="gap:6px"><input type="checkbox" id="vibOn" ${cfg.vib?'checked':''}>สั่น</label><button class="btn sm ghost" data-fx="snd">ลองเสียง</button><button class="btn sm ghost" data-fx="vib">ลองสั่น</button></div><div class="notify-actions"><button class="btn" data-push="enable">เปิดแจ้งเตือน</button><button class="btn ghost" data-push="test">ทดสอบแจ้งเตือน</button><button class="btn ghost" data-push="test10">ทดสอบอีก 10 วิ</button><button class="btn ghost" data-push="install">ติดตั้งมุยมุย</button></div><p class="sub" style="margin-top:8px">หมายเหตุ: การแจ้งเตือนตามกำหนดเวลาจริง แม้ปิดเว็บ ต้องตั้งค่าเซิร์ฟเวอร์ Push เพิ่มเติม</p><details class="help"><summary>📱 ทำไมแจ้งเตือนไม่เด้งบนหน้าจอ / ไม่มีเสียง / ไม่สั่น? (Android)</summary><p>ตอนเปิดแอปอยู่ มุยมุยจะเด้งแบนเนอร์ (ปัดซ้ายขวาเพื่อปิดได้) พร้อมเสียงและสั่นให้เอง แต่ตอนปิดจอหรืออยู่แอปอื่น ลักษณะการเด้ง เสียง และการสั่น ขึ้นกับการตั้งค่าแจ้งเตือนของมือถือ เว็บบังคับเองไม่ได้ ให้ตั้งดังนี้</p><ol><li>กด “ติดตั้งมุยมุย” ก่อน เพื่อให้แอปมีหมวดแจ้งเตือนของตัวเอง</li><li>ตั้งค่ามือถือ → แอป → มุยมุย (หรือ Chrome) → การแจ้งเตือน</li><li>เปิด “แสดงเป็นป๊อปอัป / เด้งบนหน้าจอ (Pop on screen / Urgent)” พร้อมเปิดเสียงและการสั่น</li><li>ปิดโหมดห้ามรบกวน/โหมดเงียบ และเปิดเสียงเรียกเข้า</li></ol><p>เสียงเฉพาะของมุยมุยดังเมื่อเปิดแอปอยู่ ส่วนตอนปิดจอจะใช้เสียงแจ้งเตือนของเครื่อง iPhone ไม่รองรับการสั่นผ่านเว็บ</p></details></div>
 <h2>🎯 วันนี้ควรทำอะไรก่อน</h2><div class="card">${todo.slice(0,3).map((t,i)=>`<div class="item"><div style="font-size:22px">${['🥇','🥈','🥉'][i]}</div><div class="grow"><div>${esc(t.t)}</div><div class="sub">${courses[t.c]} · ส่ง${dueTxt(t.d)}</div></div><button class="btn ghost" data-do="${t.id}">เสร็จแล้ว</button></div>`).join('')||'<p class="sub">ไม่มีงานค้างเลย 🌈</p>'}
 <p class="sub" style="margin:8px 0 0">เรียงจากความใกล้ deadline + น้ำหนักคะแนน + ความยาก</p></div>
 <h2>📚 เรียนวันนี้</h2><div class="card">${cl.length?cl.map(s=>`<div class="item"><span class="dot" style="background:${C[s[0]]};outline:2px solid var(--line)"></span><div class="grow">${courses[s[0]]}<div class="sub">${s[4]}</div></div><span class="tag">${s[2]}:00–${s[3]}:00</span></div>`).join(''):'<p class="sub">วันนี้ไม่มีเรียน ใช้เวลานี้ลุยงานได้เลย ✨</p>'}</div>`}
@@ -252,9 +256,10 @@ function confetti(e){const r=e.target.getBoundingClientRect();['🎉','✨','⭐
 function tick(){sec--;if(sec<=0){clearInterval(run);run=null;sec=25*60;sessions++;pts+=5;toast('จบรอบโฟกัสแล้ว! พักสักครู่นะ ☕')}if(tab==='focus')render();else document.getElementById('pts').textContent='⭐ '+pts}
 function hint(){const h=document.getElementById('dh');if(h)h.textContent='→ '+fmt(draft.due)}
 document.addEventListener('click',e=>{
-const b=e.target.closest('[data-t],[data-do],[data-add],[data-f],[data-m],[data-ed],[data-del],[data-yes],[data-no],[data-cx],[data-cm],[data-day],[data-new],[data-rem]');if(!b)return;
+const b=e.target.closest('[data-t],[data-do],[data-add],[data-f],[data-m],[data-ed],[data-del],[data-yes],[data-no],[data-cx],[data-cm],[data-day],[data-new],[data-rem],[data-fx]');if(!b)return;
 const D=b.dataset;
 if(D.rem){setRem(D.rem);render();return}
+if(D.fx){if(D.fx==='snd'){const o=cfg.sound;cfg.sound=true;playChime();cfg.sound=o}else if(navigator.vibrate)navigator.vibrate(VIB);else toast('เครื่องนี้ไม่รองรับการสั่นผ่านเว็บ (เช่น iPhone)');return}
 if(D.t){tab=D.t;menuId=confirmId=null;render();return}
 if(D.do){const t=tasks.find(x=>x.id==D.do);t.done=!t.done;if(t.done){pts+=10;confetti(e)}else pts=Math.max(0,pts-10);render();const m=document.getElementById('mas');if(m)m.classList.add('bounce');return}
 if(D.m){menuId=menuId===+D.m?null:+D.m;confirmId=null;render();return}
@@ -277,7 +282,7 @@ if(i==='nt')draft.t=v;else if(i==='nc')draft.c=v;else if(i==='nw')draft.w=+v;els
 else if(i==='nn'){draft.due=iso(addD(parseInt(v)||0));document.getElementById('nd').value=draft.due;hint()}
 else if(i==='nd'&&v){draft.due=v;document.getElementById('nn').value=diff(v);hint()}});
 document.addEventListener('change',e=>{const i=e.target.id,v=e.target.value;
-if(i==='pc')pc=v;if(i==='dyOn'){cfg.daily.on=e.target.checked;armDaily()}if(i==='dyT'&&v){cfg.daily.time=v;armDaily()}if(i==='cm'){calM=+v;render()}if(i==='cy'){calY=+v;render()}});
+if(i==='pc')pc=v;if(i==='sndOn'){cfg.sound=e.target.checked;save()}if(i==='vibOn'){cfg.vib=e.target.checked;save()}if(i==='dyOn'){cfg.daily.on=e.target.checked;armDaily()}if(i==='dyT'&&v){cfg.daily.time=v;armDaily()}if(i==='cm'){calM=+v;render()}if(i==='cy'){calY=+v;render()}});
 
 // ---- Progressive Web App & notification starter ----
 let muimuiInstallPrompt = null;
@@ -340,15 +345,51 @@ registerMuimuiSW();
 
 // ---- ตัวตั้งเวลาแจ้งเตือน (ทำงานตอนแอป/แท็บยังเปิดอยู่) ----
 function pend(){return tasks.filter(t=>!t.done&&!t.fired&&t.remind).map(t=>({t,at:new Date(t.remind)})).filter(x=>!isNaN(x.at)).sort((a,b)=>a.at-b.at)}
+const VIB=[300,120,300,120,600];
+let actx=null;
+function unlockAudio(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}catch(e){}}
+["pointerdown","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}));
+const dingAudio=new Audio("./notify.mp3");dingAudio.preload="auto";
+function playChime(){
+  if(!cfg.sound)return;
+  try{dingAudio.currentTime=0;const pr=dingAudio.play();if(pr&&pr.catch)pr.catch(()=>synthChime())}catch(e){synthChime()}
+}
+function synthChime(){ // สำรอง: เสียงสังเคราะห์ ถ้าเล่นไฟล์ notify.mp3 ไม่ได้
+  if(!cfg.sound)return;unlockAudio();if(!actx)return;
+  const go=()=>{const t0=actx.currentTime+.02;
+    [[880,0],[1175,.18],[1568,.36],[1175,.62],[1568,.8]].forEach(([f,d])=>{
+      const o=actx.createOscillator(),o2=actx.createOscillator(),g=actx.createGain();
+      o.type="sine";o2.type="triangle";o.frequency.value=f;o2.frequency.value=f*2;
+      g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.2,t0+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.55);
+      o.connect(g);o2.connect(g);g.connect(actx.destination);o.start(t0+d);o2.start(t0+d);o.stop(t0+d+.6);o2.stop(t0+d+.6)})};
+  if(actx.state==="running")go();else if(!document.hidden)actx.resume().then(go).catch(()=>{});
+}
+function buzz(){if(cfg.vib&&navigator.vibrate)navigator.vibrate(VIB)}
+function showBanner(title,body){
+  document.querySelectorAll(".banner").forEach(x=>x.remove());
+  const b=document.createElement("div");b.className="banner";b.setAttribute("role","alert");
+  b.innerHTML='<img src="./muimui-icon-192.png" alt="" width="40" height="40" draggable="false"><div class="bt"><b></b><span></span></div>';
+  b.querySelector("b").textContent=title;b.querySelector("span").textContent=body;
+  document.body.appendChild(b);
+  let x0=null,dx=0,timer=setTimeout(()=>out(1),9000);
+  const out=dir=>{clearTimeout(timer);b.style.transition="transform .25s,opacity .25s";b.style.transform="translateX("+dir*110+"%)";b.style.opacity=0;setTimeout(()=>b.remove(),260)};
+  b.addEventListener("pointerdown",e=>{x0=e.clientX;dx=0;b.style.transition="none";try{b.setPointerCapture(e.pointerId)}catch(_){}clearTimeout(timer)});
+  b.addEventListener("pointermove",e=>{if(x0===null)return;dx=e.clientX-x0;b.style.transform="translateX("+dx+"px)";b.style.opacity=Math.max(.2,1-Math.abs(dx)/260)});
+  b.addEventListener("pointerup",()=>{if(x0===null)return;x0=null;if(Math.abs(dx)>70)out(dx>0?1:-1);else if(Math.abs(dx)<6)out(0);else{b.style.transition="transform .2s,opacity .2s";b.style.transform="";b.style.opacity=1;timer=setTimeout(()=>out(1),5000)}});
+}
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.type==="chime"){playChime();buzz()}});
 async function notifyNow(title,body,tag){
-  const ok="Notification" in window&&Notification.permission==="granted";
-  if(!ok||!document.hidden)toast("🔔 "+title);
+  const ok="Notification" in window&&Notification.permission==="granted",vis=!document.hidden;
+  playChime();
+  if(vis){buzz();showBanner(title,body)}
   if(!ok)return;
-  const opt={body,icon:"./muimui-icon-192.png",badge:"./muimui-icon-192.png",tag,renotify:true,vibrate:[200,100,200],data:{url:"./index.html"}};
+  const silent=vis||(!cfg.sound&&!cfg.vib);
+  const opt={body,icon:"./muimui-icon-192.png",badge:"./muimui-icon-192.png",tag,renotify:true,requireInteraction:true,silent,data:{url:"./index.html"}};
+  if(!silent&&cfg.vib)opt.vibrate=VIB;
   try{
     const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(j,1500))]);
     await reg.showNotification(title,opt);
-  }catch(e){try{new Notification(title,{body,icon:opt.icon})}catch(_){}}
+  }catch(e){try{new Notification(title,{body,icon:opt.icon,silent})}catch(_){}}
 }
 function armDaily(){const [h,m]=cfg.daily.time.split(":").map(Number),at=new Date();at.setHours(h,m,0,0);cfg.lastDaily=Date.now()>=at.getTime()?iso(new Date()):"";save()}
 function checkReminders(){
